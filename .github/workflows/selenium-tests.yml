@@ -12,7 +12,14 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, edge]
+
+    name: Test on ${{ matrix.browser }}
 
     steps:
       - name: Checkout repository
@@ -27,11 +34,11 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run Selenium tests
-        run: python -m pytest test_login.py -v --html=report.html --self-contained-html
+        run: python -m pytest test_login.py -v --browser=${{ matrix.browser }} --html=report.html --self-contained-html
 
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: selenium-test-report
+          name: selenium-test-report-${{ matrix.browser }}
           path: report.html
