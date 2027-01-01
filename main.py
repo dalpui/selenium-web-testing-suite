@@ -1,8 +1,8 @@
 from selenium import webdriver
-from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from pages.login_page import LoginPage
 import os
 
 options = Options()
@@ -26,27 +26,19 @@ for test_id, username, password, expected in test_cases:
     wait = WebDriverWait(driver, 15)
 
     try:
-        driver.get("https://the-internet.herokuapp.com/login")
+        page = LoginPage(driver)
+        page.open()
+        page.login(username, password)
 
-        driver.find_element(By.ID, "username").send_keys(username)
-        driver.find_element(By.ID, "password").send_keys(password)
-
-        button = driver.find_element(
-            By.CSS_SELECTOR, "button[type='submit']"
-        )
-
-        button.click()
+        expected_page = "/secure" if expected else "/login"
 
         wait.until(
-            EC.staleness_of(button)
+            EC.url_to_be(
+                "https://the-internet.herokuapp.com" + expected_page
+            )
         )
 
-        actual = driver.current_url.endswith("/secure")
-
-        assert actual == expected, "Unexpected login result"
-
-        if not expected:
-            assert driver.current_url.endswith("/login")
+        assert driver.current_url.endswith(expected_page)
 
         print(f"{test_id}: PASSED")
         passed += 1
