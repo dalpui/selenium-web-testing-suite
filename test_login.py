@@ -1,22 +1,8 @@
 import pytest
-from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-
-
-@pytest.fixture
-def driver():
-    options = Options()
-    options.add_argument("--headless")
-    options.add_argument("--window-size=1920,1080")
-
-    browser = webdriver.Chrome(options=options)
-
-    yield browser
-
-    browser.quit()
+from pages.login_page import LoginPage
 
 
 @pytest.mark.parametrize(
@@ -36,16 +22,9 @@ def driver():
 )
 def test_login(driver, username, password, expected):
 
-    driver.get("https://the-internet.herokuapp.com/login")
-
-    driver.find_element(By.ID, "username").send_keys(username)
-    driver.find_element(By.ID, "password").send_keys(password)
-
-    button = driver.find_element(
-        By.CSS_SELECTOR, "button[type='submit']"
-    )
-
-    button.click()
+    page = LoginPage(driver)
+    page.open()
+    page.login(username, password)
 
     expected_page = "/secure" if expected else "/login"
 
